@@ -11,10 +11,8 @@
 
 <p align="center">
   A lightweight, fast, and transparent alternative to clunky legacy structural software.<br>
-  <b>Interactive 2D drafting, exact FEA solver, deterministic rebar design, and an AI peer-reviewer.</b>
+  <b>Interactive 2D drafting, exact FEA stiffness solver, deterministic rebar design, and an AI peer-reviewer.</b>
 </p>
-
-<img src="assets/report_preview.png" alt="RC-FramePro Calculation Report Preview" width="850" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
 
 </div>
 
@@ -67,6 +65,24 @@ python main.py
 *(On Windows, you can also simply double-click `run.bat`)*
 
 > **Optional AI Setup:** If you'd like to use the AI Copilot features, copy `.env.example` to `.env` and add a free API key from [build.nvidia.com](https://build.nvidia.com/). All CAD, FEA, and structural design tools work completely offline without an API key.
+
+---
+
+## 📸 Example Visuals (Analysis & Diagrams)
+
+Here are samples of FEA internal force envelopes and peak demand callouts generated directly by RC-FramePro from the included `samples/` models:
+
+### 1. Multi-Story RC Frame — Bending Moment Envelope ($M$)
+<div align="center">
+  <img src="assets/example_multistory_moment.png" alt="Multi-Story Frame Bending Moment Diagram" width="850" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><i>Multi-bay, multi-story frame analysis showing sagging (+M) and hogging (-M) peaks with automatic callout badges and joint moment distributions.</i></p>
+</div>
+
+### 2. Portal Frame — Shear Force Diagram ($V$) & Capacity Checks
+<div align="center">
+  <img src="assets/example_shear_diagram.png" alt="Portal Frame Shear Force Diagram" width="850" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" />
+  <p><i>Design shear force envelope ($V_d$) with capacity limit check ($V_{r,prov}$) and web crushing failure threshold per TS 500.</i></p>
+</div>
 
 ---
 
