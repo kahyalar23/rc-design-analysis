@@ -1,0 +1,235 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "id": 2,
+      "x": 5.0,
+      "y": 0.0
+    },
+    {
+      "id": 3,
+      "x": 10.0,
+      "y": 0.0
+    },
+    {
+      "id": 4,
+      "x": 0.0,
+      "y": 3.5
+    },
+    {
+      "id": 5,
+      "x": 5.0,
+      "y": 3.5
+    },
+    {
+      "id": 6,
+      "x": 10.0,
+      "y": 3.5
+    },
+    {
+      "id": 7,
+      "x": 0.0,
+      "y": 6.5
+    },
+    {
+      "id": 8,
+      "x": 5.0,
+      "y": 6.5
+    },
+    {
+      "id": 9,
+      "x": 10.0,
+      "y": 6.5
+    }
+  ],
+  "elements": [
+    {
+      "id": 1,
+      "node_start_id": 1,
+      "node_end_id": 4,
+      "section": {
+        "name": "S40/50",
+        "b": 400.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "column"
+    },
+    {
+      "id": 2,
+      "node_start_id": 2,
+      "node_end_id": 5,
+      "section": {
+        "name": "S40/50",
+        "b": 400.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "column"
+    },
+    {
+      "id": 3,
+      "node_start_id": 3,
+      "node_end_id": 6,
+      "section": {
+        "name": "S40/50",
+        "b": 400.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "column"
+    },
+    {
+      "id": 4,
+      "node_start_id": 4,
+      "node_end_id": 5,
+      "section": {
+        "name": "K30/60",
+        "b": 300.0,
+        "h": 600.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "beam"
+    },
+    {
+      "id": 5,
+      "node_start_id": 5,
+      "node_end_id": 6,
+      "section": {
+        "name": "K30/60",
+        "b": 300.0,
+        "h": 600.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "beam"
+    },
+    {
+      "id": 6,
+      "node_start_id": 4,
+      "node_end_id": 7,
+      "section": {
+        "name": "S40/50",
+        "b": 400.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "column"
+    },
+    {
+      "id": 7,
+      "node_start_id": 5,
+      "node_end_id": 8,
+      "section": {
+        "name": "S40/50",
+        "b": 400.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "column"
+    },
+    {
+      "id": 8,
+      "node_start_id": 6,
+      "node_end_id": 9,
+      "section": {
+        "name": "S40/50",
+        "b": 400.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "column"
+    },
+    {
+      "id": 9,
+      "node_start_id": 7,
+      "node_end_id": 8,
+      "section": {
+        "name": "K25/50",
+        "b": 250.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "beam"
+    },
+    {
+      "id": 10,
+      "node_start_id": 8,
+      "node_end_id": 9,
+      "section": {
+        "name": "K25/50",
+        "b": 250.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "beam"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": 1,
+      "support_type": "fixed"
+    },
+    {
+      "node_id": 2,
+      "support_type": "fixed"
+    },
+    {
+      "node_id": 3,
+      "support_type": "fixed"
+    }
+  ],
+  "distributed_loads": [
+    {
+      "element_id": 4,
+      "q": -30.0
+    },
+    {
+      "element_id": 5,
+      "q": -30.0
+    },
+    {
+      "element_id": 9,
+      "q": -20.0
+    },
+    {
+      "element_id": 10,
+      "q": -20.0
+    }
+  ],
+  "point_loads": [
+    {
+      "node_id": 4,
+      "Fx": 25.0,
+      "Fy": 0.0
+    },
+    {
+      "node_id": 7,
+      "Fx": 40.0,
+      "Fy": 0.0
+    }
+  ]
+}

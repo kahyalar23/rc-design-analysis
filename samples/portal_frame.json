@@ -1,0 +1,91 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "id": 2,
+      "x": 0.0,
+      "y": 3.5
+    },
+    {
+      "id": 3,
+      "x": 6.0,
+      "y": 3.5
+    },
+    {
+      "id": 4,
+      "x": 6.0,
+      "y": 0.0
+    }
+  ],
+  "elements": [
+    {
+      "id": 1,
+      "node_start_id": 1,
+      "node_end_id": 2,
+      "section": {
+        "name": "S35/50",
+        "b": 350.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "column"
+    },
+    {
+      "id": 2,
+      "node_start_id": 2,
+      "node_end_id": 3,
+      "section": {
+        "name": "K30/60",
+        "b": 300.0,
+        "h": 600.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "beam"
+    },
+    {
+      "id": 3,
+      "node_start_id": 3,
+      "node_end_id": 4,
+      "section": {
+        "name": "S35/50",
+        "b": 350.0,
+        "h": 500.0,
+        "d_prime": 40.0
+      },
+      "concrete": "C30/37",
+      "steel": "B420C",
+      "element_type": "column"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": 1,
+      "support_type": "fixed"
+    },
+    {
+      "node_id": 4,
+      "support_type": "fixed"
+    }
+  ],
+  "distributed_loads": [
+    {
+      "element_id": 2,
+      "q": -28.0
+    }
+  ],
+  "point_loads": [
+    {
+      "node_id": 2,
+      "Fx": 20.0,
+      "Fy": 0.0
+    }
+  ]
+}
