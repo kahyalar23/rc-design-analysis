@@ -8,6 +8,19 @@ import os
 APP_NAME = "RC-FramePro | TS 500 & TBDY 2018 Structural Design & AI Copilot"
 APP_VERSION = "2.0.0"
 
+# --- Load local .env if present ---
+_env_file = os.path.join(os.path.dirname(__file__), ".env")
+if os.path.exists(_env_file):
+    try:
+        with open(_env_file, "r", encoding="utf-8") as _f:
+            for _line in _f:
+                _line = _line.strip()
+                if _line and not _line.startswith("#") and "=" in _line:
+                    _k, _v = _line.split("=", 1)
+                    os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+    except Exception:
+        pass
+
 # --- NVIDIA NIM API Settings ---
 DEFAULT_NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY", "")
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
