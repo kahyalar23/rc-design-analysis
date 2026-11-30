@@ -7,6 +7,7 @@
 [![PyQt6](https://img.shields.io/badge/GUI-PyQt6-green.svg?logo=qt&logoColor=white)](https://www.riverbankcomputing.com/)
 [![TS 500 & TBDY 2018](https://img.shields.io/badge/Standards-TS%20500%20%7C%20TBDY%202018-orange.svg)](https://www.tse.org.tr/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![tests](https://github.com/kahyalar23/rc-design-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/kahyalar23/rc-design-analysis/actions/workflows/tests.yml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/kahyalar23/rc-design-analysis)
 
 <p align="center">
@@ -36,11 +37,11 @@ If you've ever designed reinforced concrete structures in Turkey, you know the f
 - **✏️ Fluid 2D CAD Canvas & DXF Import:** Click-to-draw with 0.25m grid snapping, rubber-band element previews, or import existing centerline drawings directly from AutoCAD (`.dxf`).
 - **⚡ Exact FEA Solver (`anastruct`):** Real-time Bending Moment ($M$), Shear Force ($V$), Axial Force ($N$), and deflection curves with smart auto-pointing peak callouts (sagging vs hogging).
 - **🧱 Strict TS 500 & TBDY 2018 Detailing:**
-  - Rectangular beams & columns ($b \times h$).
+  - Rectangular beams & columns ($b \times h$); columns are checked against the **TS 500 N–M interaction diagram** (strain compatibility) and the 1 %–4 % longitudinal steel limits.
   - Flanged T-beams with slab compression checks ($b_f, h_f$).
   - Circular columns with spiral/tie confinement and circular bar arrays.
   - Confinement zones (*sarılma bölgeleri*), stirrup spacing ($s \le 100\text{ mm}$), and ductility checks.
-- **📑 Municipal-Grade Reports & DXF:** Clean, professional calculation reports (PDF & HTML) ready for municipal review (*Belediye İmar Onayı*), plus 2D cross-section rebar detail sheets exportable to DXF.
+- **📑 Calculation Reports & DXF:** Clean calculation reports (PDF & HTML) for review, plus 2D cross-section rebar detail sheets exportable to DXF. Results are a design aid; final designs must be checked and signed by a licensed engineer.
 - **🤖 NVIDIA NIM AI Copilot (Optional):** An intelligent in-app companion to summarize structural integrity, audit beam-column capacity ratios, and ingest conceptual sketches.
 
 ---
@@ -91,8 +92,11 @@ Here are samples of FEA internal force envelopes and peak demand callouts genera
 The project includes an automated test suite covering matrix analysis, code formulas, and CAD operations:
 
 ```bash
-python -m pytest tests/ -v
+python -m pytest tests/ -v          # GUI tests run headless with QT_QPA_PLATFORM=offscreen
 ```
+
+Tests run automatically on every push (GitHub Actions). Code-formula tests (`test_ts500_math.py`,
+`test_column_interaction.py`) compare results with hand calculations.
 
 ---
 

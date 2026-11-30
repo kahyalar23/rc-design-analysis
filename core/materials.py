@@ -81,23 +81,24 @@ class SteelMaterial:
 
 
 # Standard material factory
+_CONCRETE_CLASSES = {"C16/20": 16.0, "C20/25": 20.0, "C25/30": 25.0, "C30/37": 30.0, "C35/45": 35.0,
+                     "C40/50": 40.0, "C45/55": 45.0, "C50/60": 50.0}
+_STEEL_CLASSES = {"B420C": 420.0, "B500C": 500.0, "S220": 220.0, "S420": 420.0, "B500A": 500.0}
+
+
 def get_concrete(name: str = "C30/37") -> ConcreteMaterial:
-    presets = {
-        "C20/25": 20.0,
-        "C25/30": 25.0,
-        "C30/37": 30.0,
-        "C35/45": 35.0,
-        "C40/50": 40.0,
-        "C50/60": 50.0,
-    }
-    f_ck = presets.get(name, 30.0)
-    return ConcreteMaterial(name=name, f_ck=f_ck)
+    """Concrete by TS 500 class name, e.g. 'C30/37' (also accepts 'C30')."""
+    key = name.strip().upper()
+    if key in _CONCRETE_CLASSES:
+        return ConcreteMaterial(name=key, f_ck=_CONCRETE_CLASSES[key])
+    for full, fck in _CONCRETE_CLASSES.items():
+        if full.split("/")[0] == key:
+            return ConcreteMaterial(name=full, f_ck=fck)
+    raise ValueError(f"Unknown concrete class '{name}'. Available: {', '.join(_CONCRETE_CLASSES)}")
 
 
 def get_steel(name: str = "B420C") -> SteelMaterial:
-    presets = {
-        "B420C": 420.0,
-        "B500C": 500.0,
-    }
-    f_yk = presets.get(name, 420.0)
-    return SteelMaterial(name=name, f_yk=f_yk)
+    key = name.strip().upper()
+    if key not in _STEEL_CLASSES:
+        raise ValueError(f"Unknown reinforcing steel '{name}'. Available: {', '.join(_STEEL_CLASSES)}")
+    return SteelMaterial(name=key, f_yk=_STEEL_CLASSES[key])

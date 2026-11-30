@@ -164,6 +164,7 @@ class MemberDesignSummary:
     joint_right_design: Optional[JointDesignResult] = None
     # Evaluated limits & status
     axial_load_ratio: float = 0.0  # Nd / (Ac * fck) for columns (TBDY 2018 limit: 0.40)
+    column_interaction: Optional["ColumnInteractionResult"] = None  # TS 500 N-M check (columns)
     max_deflection_mm: float = 0.0  # Peak deflection in mm
     deflection_limit_mm: float = 0.0  # L / 360 limit per TS 500
     overall_status: str = "PASS"  # "PASS" or "FAIL"
@@ -456,6 +457,11 @@ class TS500_TBDY2018_Designer:
         rho_max = 0.04 if is_column else 0.02
         As_min = rho_min * b * d
         As_max = rho_max * b * d
+        if is_column and section.shape in ("rectangular", "t_beam"):
+            # TBDY 2018 7.3.1 / TS 500 7.4.1: total longitudinal steel 1%..4% of the GROSS area.
+            # With symmetric reinforcement each face carries half of it.
+            As_min = max(As_min, 0.005 * b * h)
+            As_max = 0.02 * b * h
 
         # Compression width and geometry-specific minimum/maximum steel
         if is_circular:
@@ -1146,4 +1152,74 @@ class TS500_TBDY2018_Designer:
             overall_status=overall_status,
             notes=notes
         )
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# Column axial force - bending moment (N-M) interaction, TS 500 Section 7
+# ════════════════════════════════════════════════════════════════════════════
+
+@dataclass
+class ColumnInteractionResult:
+    N_d: float            # design axial force, compression positive (kN)
+    M_d: float            # design moment (kNm)
+    M_r: float            # moment capacity at N_d (kNm)
+    N_r_max: float        # TS 500 7.4.1 axial limit 0.9*fcd*Ac (kN)
+    N_r_min: float        # pure tension capacity (kN, negative)
+    utilization: float    # %
+    status: str           # "OK" | "FAIL"
+    message: str = ""
+
+
+def interaction_point(c_mm: float, b: float, h: float, d_prime: float, As_face: float,
+                      concrete: ConcreteMaterial, steel: SteelMaterial) -> Tuple[float, float]:
+    """(N, M) about the section centroid for neutral-axis depth c, symmetric steel As_face on each face.
+    N compression positive [kN], M [kNm]. Strain compatibility with eps_cu = 0.003 and the k1 stress block."""
+    eps_cu, Es, fyd = concrete.epsilon_cu, steel.E_s, steel.f_yd
+    a = min(concrete.k1 * c_mm, h)
+    Cc = 0.85 * concrete.f_cd * b * a
+    N, M = Cc, Cc * (h / 2 - a / 2)
+    for y in (d_prime, h - d_prime):                 # depth of each steel layer from the compression face
+        eps = eps_cu * (c_mm - y) / c_mm             # + compression
+        fs = max(-fyd, min(fyd, Es * eps))
+        if y < a:                                    # displaced concrete in the compression block
+            fs -= 0.85 * concrete.f_cd
+        F = As_face * fs
+        N += F
+        M += F * (h / 2 - y)
+    return N * 1e-3, M * 1e-6
+
+
+def column_interaction_check(N_d_kN: float, M_d_kNm: float, section: CrossSection, As_face: float,
+                             concrete: ConcreteMaterial, steel: SteelMaterial) -> ColumnInteractionResult:
+    """Check a rectangular column with symmetric reinforcement against the TS 500 N-M interaction diagram.
+
+    N_d_kN: compression POSITIVE. Returns the moment capacity at the given axial force.
+    """
+    b, h, dp = section.b, section.h, section.d_prime
+    Ac = b * h
+    N_max = 0.9 * concrete.f_cd * Ac * 1e-3                      # TS 500 Eq. 7.2 upper limit
+    N_min = -2 * As_face * steel.f_yd * 1e-3                     # pure tension
+    Md = abs(M_d_kNm)
+    if N_d_kN > N_max:
+        return ColumnInteractionResult(N_d_kN, Md, 0.0, N_max, N_min, 999.0, "FAIL",
+                                       f"Nd = {N_d_kN:.0f} kN exceeds TS 500 limit 0.9·fcd·Ac = {N_max:.0f} kN")
+    if N_d_kN < N_min:
+        return ColumnInteractionResult(N_d_kN, Md, 0.0, N_max, N_min, 999.0, "FAIL",
+                                       f"Tension Nd = {N_d_kN:.0f} kN exceeds steel capacity {N_min:.0f} kN")
+    # N(c) increases monotonically with c: bisection for the neutral axis giving N = N_d
+    lo, hi = 1e-3 * h, 50.0 * h
+    if interaction_point(hi, b, h, dp, As_face, concrete, steel)[0] < N_d_kN:
+        M_r = 0.0
+    else:
+        for _ in range(100):
+            mid = 0.5 * (lo + hi)
+            if interaction_point(mid, b, h, dp, As_face, concrete, steel)[0] < N_d_kN:
+                lo = mid
+            else:
+                hi = mid
+        M_r = max(0.0, interaction_point(0.5 * (lo + hi), b, h, dp, As_face, concrete, steel)[1])
+    util = 100.0 * Md / M_r if M_r > 1e-9 else (0.0 if Md < 1e-9 else 999.0)
+    ok = util <= 100.0
+    msg = "" if ok else f"Md = {Md:.1f} kNm > Mr(Nd) = {M_r:.1f} kNm from the N-M interaction diagram"
+    return ColumnInteractionResult(N_d_kN, Md, M_r, N_max, N_min, util, "OK" if ok else "FAIL", msg)
 

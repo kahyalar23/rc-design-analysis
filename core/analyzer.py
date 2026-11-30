@@ -18,6 +18,7 @@ from .frame_model import (
 )
 from .materials import ConcreteMaterial, SteelMaterial
 from .designer import (
+    column_interaction_check,
     TS500_TBDY2018_Designer,
     MemberDesignSummary,
     FlexureDesignResult,
@@ -586,6 +587,18 @@ class StructuralAnalyzer:
                         overall_status = "FAIL"
                         notes.append(f"TBDY 2018 7.3.1.2: Axial ratio Nd/(Ac*fck) = {axial_ratio:.3f} exceeds 0.40 limit. Increase column dimensions.")
 
+                # Column N-M interaction (TS 500 Section 7): flexure design alone ignores the axial force
+                column_check = None
+                if is_col and sec_mid.shape == "rectangular":
+                    end_designs = [d_ for d_ in (left_des, right_des) if d_.selected_rebar is not None]
+                    if end_designs:
+                        As_face = min(d_.selected_rebar.area_provided for d_ in end_designs)
+                        M_col = max(abs(M_left), abs(M_right), abs(M_span))
+                        column_check = column_interaction_check(-N_d, M_col, sec_mid, As_face, el.concrete, el.steel)
+                        if column_check.status == "FAIL":
+                            overall_status = "FAIL"
+                            notes.append(f"TS 500 N-M interaction: {column_check.message}")
+
                 # Beam Deflection Check per TS 500 (Table 13.1): delta <= L / 360
                 max_defl_mm = float(np.max(np.abs(defl_arr * 1000.0)))
                 defl_limit_mm = (length_m * 1000.0) / 360.0
@@ -699,6 +712,7 @@ class StructuralAnalyzer:
                     M_right=round(M_right, 2),
                     V_max=round(V_max, 2),
                     axial_load_ratio=round(axial_ratio, 3),
+                    column_interaction=column_check,
                     max_deflection_mm=round(max_defl_mm, 2),
                     deflection_limit_mm=round(defl_limit_mm, 1),
                     span_design=span_des,
